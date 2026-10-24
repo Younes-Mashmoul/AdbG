@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "adbfleet-server",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "D:\\Project\\AdbFleet\\src\\AdbFleet.Server", "--launch-profile", "https"],
+      "port": 7042,
+      "url": "https://localhost:7042"
+    }
+  ]
+}
