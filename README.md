@@ -13,11 +13,11 @@ Managing a fleet of Android TV boxes with raw `adb` commands is slow and error-p
 - **Network connect** — `adb connect <ip>:<port>` with connection history and last-used address memory
 - **Device info** — model and connection status at a glance
 - **Live screen mirroring** — custom scrcpy client: pushes `scrcpy-server` to the device, receives the H.264 stream over TCP and decodes it with FFmpeg into a WinForms window
-- **Remote control** — tap/touch, arrow keys, Enter and Back sent through scrcpy's control channel
+- **Remote control** — click and drag on the mirror to tap and swipe; Back, Home and Recents buttons — all sent through scrcpy's control channel
 - **One-click actions** — install APK, list installed packages, take and preview screenshots
 - **Custom buttons** — define your own ADB or shell commands with label and color; saved to `config.json`
 - **Output console** — every command's output with log export
-- **DPI-aware RTL UI** — scales correctly on high-DPI displays
+- **DPI-aware UI** — scales correctly on high-DPI displays (Persian interface)
 
 ## How mirroring works
 
@@ -36,7 +36,7 @@ Managing a fleet of Android TV boxes with raw `adb` commands is slow and error-p
 | File | Responsibility |
 |---|---|
 | `Form1.cs` | Main window, device connection, command buttons, config persistence |
-| `MirrorForm.cs` | Mirror window and input handling |
+| `MirrorForm.cs` | Mirror window, mouse-to-touch mapping and navigation buttons |
 | `ScrcpyManager.cs` | Pushes and starts scrcpy-server, sets up ADB forwarding and the video proxy |
 | `ControlChannel.cs` | Serializes touch/key events into scrcpy control messages |
 | `FfmpegDecoder.cs` | Spawns FFmpeg and turns the H.264 stream into frames |
