@@ -9,3 +9,6 @@
 # Vysor is a third-party 115 MB binary and exceeds GitHub's 100 MB limit.
 # Keep it locally; download/copy it separately when deploying.
 Vysor.exe
+
+# Local editor/tool settings
+.claude/

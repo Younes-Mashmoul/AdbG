@@ -1,65 +1,75 @@
-# AdbG
+# AdbG — ADB Manager for Android & Android TV
 
-AdbG یک ابزار دسکتاپ ویندوزی برای مدیریت و کنترل دستگاه‌های Android و Android TV از طریق ADB است. این پروژه برای ساده‌تر کردن اتصال دستگاه‌ها، اجرای فرمان‌های ADB و مشاهده و کنترل صفحه‌نمایش دستگاه طراحی شده است.
+A Windows desktop tool for connecting to, controlling and mirroring Android phones, set-top boxes and Android TVs over ADB — built for IT teams that manage many devices on a local network (hotel TVs, digital-signage players, kiosks).
 
-## قابلیت‌ها
+> 🇮🇷 Persian documentation: [README.fa.md](README.fa.md)
 
-- اتصال به دستگاه‌های Android از طریق `adb connect`
-- نمایش وضعیت دستگاه و اطلاعات مدل
-- اجرای فرمان‌های ADB و Shell
-- نصب و حذف APK
-- مشاهده برنامه‌های نصب‌شده
-- اجرای دکمه‌ها و فرمان‌های سریع قابل تنظیم
-- مشاهده صفحه‌نمایش دستگاه با Mirror
-- کنترل دستگاه با لمس، کلیدهای جهت‌دار، Enter و Escape
-- استفاده از Scrcpy برای ارتباط و کنترل دستگاه
-- پشتیبانی از Vysor به‌عنوان روش جایگزین Mirror برای دستگاه‌هایی که با Scrcpy سازگار نیستند
-- ذخیره تنظیمات اتصال و تاریخچه دستگاه‌ها
+## Why
 
-## ساختار اصلی
+Managing a fleet of Android TV boxes with raw `adb` commands is slow and error-prone for support staff. AdbG wraps the common tasks in a simple GUI: connect by IP, see the device, install an app, take a screenshot, or open a live mirror and control the screen — without touching the command line.
 
-| فایل | توضیح |
+## Features
+
+- **Network connect** — `adb connect <ip>:<port>` with connection history and last-used address memory
+- **Device info** — model and connection status at a glance
+- **Live screen mirroring** — custom scrcpy client: pushes `scrcpy-server` to the device, receives the H.264 stream over TCP and decodes it with FFmpeg into a WinForms window
+- **Remote control** — tap/touch, arrow keys, Enter and Back sent through scrcpy's control channel
+- **One-click actions** — install APK, list installed packages, take and preview screenshots
+- **Custom buttons** — define your own ADB or shell commands with label and color; saved to `config.json`
+- **Output console** — every command's output with log export
+- **DPI-aware RTL UI** — scales correctly on high-DPI displays
+
+## How mirroring works
+
+```
+┌────────────┐  adb push / adb forward   ┌──────────────────────┐
+│   AdbG     │ ────────────────────────▶ │ Android device        │
+│ (WinForms) │                           │  scrcpy-server v3.3.4 │
+│            │ ◀──── H.264 video (TCP) ── │                      │
+│            │ ───── control msgs (TCP) ─▶│                      │
+└─────┬──────┘                           └──────────────────────┘
+      │ raw H.264
+      ▼
+  FFmpeg (h264 → bgr24 frames) ──▶ rendered in MirrorForm
+```
+
+| File | Responsibility |
 |---|---|
-| `Form1.cs` | پنجره اصلی و مدیریت دستگاه‌ها |
-| `MirrorForm.cs` | پنجره نمایش و کنترل Mirror |
-| `ScrcpyManager.cs` | مدیریت اجرای Scrcpy و ارتباط ویدئویی |
-| `ControlChannel.cs` | ارسال فرمان‌های کنترلی به دستگاه |
-| `FfmpegDecoder.cs` | پردازش و Decode کردن فریم‌های ویدئویی |
-| `adb.exe` | ابزار ADB مورد استفاده برنامه |
-| `scrcpy-server-v3.3.4` | سرور Scrcpy که روی دستگاه اجرا می‌شود |
+| `Form1.cs` | Main window, device connection, command buttons, config persistence |
+| `MirrorForm.cs` | Mirror window and input handling |
+| `ScrcpyManager.cs` | Pushes and starts scrcpy-server, sets up ADB forwarding and the video proxy |
+| `ControlChannel.cs` | Serializes touch/key events into scrcpy control messages |
+| `FfmpegDecoder.cs` | Spawns FFmpeg and turns the H.264 stream into frames |
+| `Models.cs` | Config and custom-button models |
 
-## پیش‌نیازها
+## Tech stack
 
-- Windows
-- .NET SDK سازگار با پروژه
-- فعال بودن USB Debugging یا ADB Network روی دستگاه
-- دسترسی شبکه بین کامپیوتر و دستگاه Android
-- در صورت استفاده از Vysor، فایل `Vysor.exe` در پوشه پروژه
+C# · .NET 9 (Windows Forms) · ADB · scrcpy protocol · FFmpeg · TCP sockets · async/await
 
-## اجرا
+## Requirements
 
-1. مخزن را Clone کنید.
-2. پروژه `adbG.sln` را با Visual Studio باز کنید.
-3. در صورت نیاز، آدرس و پورت دستگاه را از داخل برنامه وارد کنید.
-4. دستگاه را با ADB متصل کنید.
-5. از بخش Mirror برای مشاهده و کنترل صفحه استفاده کنید.
+- Windows 10/11
+- .NET 9 SDK
+- `ffmpeg.exe` next to the executable or on `PATH` (needed for mirroring)
+- USB debugging or ADB over network enabled on the device
 
-یا از خط فرمان اجرا کنید:
+`adb.exe` and the scrcpy server are bundled in the repo.
+
+## Getting started
 
 ```powershell
+git clone https://github.com/Younes-Mashmoul/AdbG.git
+cd AdbG
 dotnet run --project .\adbG.csproj
 ```
 
-## نکات Mirror
+Or open `adbG.sln` in Visual Studio and press F5.
 
-روش اصلی Mirror بر پایه Scrcpy است. برای بعضی تلویزیون‌ها و نسخه‌های خاص Android ممکن است Encoder دستگاه با Scrcpy سازگار نباشد. در این شرایط Vysor می‌تواند به‌عنوان روش جایگزین استفاده شود.
+## Roadmap
 
-فایل `Vysor.exe` به‌دلیل حجم بیشتر از محدودیت ۱۰۰ مگابایتی GitHub داخل مخزن قرار نگرفته است. باید آن را جداگانه در ریشه پروژه قرار دهید.
+- Multi-device dashboard (manage a whole fleet from one screen)
+- Web-based version for remote management
 
-## وضعیت پروژه
+## Third-party components
 
-این پروژه نسخه قدیمی دسکتاپ AdbG است و پایه‌ای برای توسعه نسخه وب و مدیریت چند دستگاه محسوب می‌شود.
-
-## مجوز
-
-این پروژه برای استفاده داخلی و توسعه شخصی منتشر شده است. مجوز استفاده و انتشار وابستگی‌های جانبی مانند ADB، Scrcpy و Vysor را جداگانه بررسی کنید.
+ADB (Android SDK Platform-Tools), [scrcpy](https://github.com/Genymobile/scrcpy) server (Apache 2.0) and FFmpeg are the property of their respective owners and are distributed under their own licenses.
